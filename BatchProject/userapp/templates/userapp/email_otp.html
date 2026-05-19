@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify your Account - NoteKeep</title>
+    <style>
+        body {
+            background-color: #f3f0ff;
+            font-family: 'Outfit', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            background-color: #ffffff;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(124, 58, 237, 0.08);
+            border: 1px solid rgba(237, 233, 254, 1);
+        }
+        .header {
+            background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+            padding: 35px 40px;
+            text-align: center;
+            color: #ffffff;
+        }
+        .header-logo {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .header-logo span {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 4px 10px;
+            border-radius: 8px;
+            margin-right: 8px;
+        }
+        .header-subtitle {
+            font-size: 14px;
+            font-weight: 500;
+            opacity: 0.9;
+        }
+        .content {
+            padding: 40px;
+            color: #1e1b4b;
+        }
+        .welcome-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-top: 0;
+            margin-bottom: 12px;
+            color: #1e1b4b;
+        }
+        .welcome-text {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #4f46e5;
+            margin-bottom: 30px;
+            font-weight: 400;
+        }
+        .otp-container {
+            background-color: #f5f3ff;
+            border: 2px dashed #ddd6fe;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .otp-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 700;
+            color: #7c3aed;
+            margin-bottom: 10px;
+        }
+        .otp-code {
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: 6px;
+            color: #4f46e5;
+            margin: 0;
+        }
+        .expiry-text {
+            font-size: 12px;
+            color: #6b7280;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        /* Notes App Features Banner */
+        .notes-card {
+            background-color: #faf9ff;
+            border-radius: 16px;
+            padding: 20px 24px;
+            border: 1px solid #ede9fe;
+            margin-bottom: 20px;
+        }
+        .notes-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #7c3aed;
+            margin-top: 0;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .note-item {
+            font-size: 13px;
+            margin-bottom: 8px;
+            color: #4b5563;
+            display: flex;
+            align-items: center;
+        }
+        .note-icon {
+            margin-right: 8px;
+            font-size: 15px;
+        }
+        .footer {
+            background-color: #f9fafb;
+            padding: 24px 40px;
+            text-align: center;
+            font-size: 12px;
+            color: #9ca3af;
+            border-top: 1px solid #f3f4f6;
+        }
+        .footer a {
+            color: #7c3aed;
+            text-decoration: none;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Logo & Header -->
+        <div class="header">
+            <div class="header-logo">
+                <span>📝</span> NoteKeep
+            </div>
+            <div class="header-subtitle">Your personal space for thoughts and reminders</div>
+        </div>
+        
+        <!-- Content -->
+        <div class="content">
+            <h2 class="welcome-title">Let's verify your email</h2>
+            <p class="welcome-text">Hi {{ username }},<br>Welcome to NoteKeep! To activate your account and start writing down your thoughts, please use the 6-digit verification code below:</p>
+            
+            <!-- OTP Box -->
+            <div class="otp-container">
+                <div class="otp-label">Verification OTP Code</div>
+                <div class="otp-code">{{ otp }}</div>
+            </div>
+            
+            <div class="expiry-text">This code is valid for 10 minutes. Please keep this code secure and do not share it with anyone.</div>
+            
+            <!-- Notes App Highlights -->
+            <div class="notes-card">
+                <div class="notes-title">Start Creating on NoteKeep</div>
+                <div class="note-item">
+                    <span class="note-icon">⚡</span> <strong>Capture ideas fast:</strong> Write notes instantly on your glassmorphic dashboard.
+                </div>
+                <div class="note-item">
+                    <span class="note-icon">🏷️</span> <strong>Tag & Categorize:</strong> Keep your records organized and easy to search.
+                </div>
+                <div class="note-item">
+                    <span class="note-icon">🔒</span> <strong>Secured Space:</strong> Safe authentication protects your personal notes.
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p>You received this message because you registered for a NoteKeep account.</p>
+            <p>If you didn't request this, you can safely ignore this email.</p>
+            <p>&copy; 2026 NoteKeep Team. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

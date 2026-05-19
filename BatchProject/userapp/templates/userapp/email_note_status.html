@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Note Review Status - NoteKeep</title>
+    <style>
+        body {
+            background-color: #f3f0ff;
+            font-family: 'Outfit', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            background-color: #ffffff;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(124, 58, 237, 0.08);
+            border: 1px solid rgba(237, 233, 254, 1);
+        }
+        .header {
+            background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+            padding: 35px 40px;
+            text-align: center;
+            color: #ffffff;
+        }
+        .header-logo {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .header-logo span {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 4px 10px;
+            border-radius: 8px;
+            margin-right: 8px;
+        }
+        .header-subtitle {
+            font-size: 14px;
+            font-weight: 500;
+            opacity: 0.9;
+        }
+        .content {
+            padding: 40px;
+            color: #1e1b4b;
+        }
+        .welcome-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-top: 0;
+            margin-bottom: 12px;
+            color: #1e1b4b;
+        }
+        .welcome-text {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #4b5563;
+            margin-bottom: 25px;
+        }
+        .status-card {
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 30px;
+            text-align: center;
+            border: 1px solid;
+        }
+        .status-card.approved {
+            background-color: #f0fdf4;
+            border-color: #bbf7d0;
+            color: #15803d;
+        }
+        .status-card.rejected {
+            background-color: #fef2f2;
+            border-color: #fecaca;
+            color: #b91c1c;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 9999px;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+        .status-card.approved .status-badge {
+            background-color: #dcfce7;
+            color: #16a34a;
+        }
+        .status-card.rejected .status-badge {
+            background-color: #fee2e2;
+            color: #dc2626;
+        }
+        .status-title {
+            font-size: 20px;
+            font-weight: 800;
+            margin: 0 0 8px 0;
+        }
+        .note-details {
+            background-color: #faf9ff;
+            border-radius: 16px;
+            padding: 20px 24px;
+            border: 1px solid #ede9fe;
+            margin-bottom: 30px;
+        }
+        .note-detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f3e8ff;
+            font-size: 14px;
+        }
+        .note-detail-row:last-child {
+            border-bottom: none;
+        }
+        .detail-label {
+            font-weight: 600;
+            color: #7c3aed;
+        }
+        .detail-value {
+            color: #374151;
+            font-weight: 500;
+            text-align: right;
+            max-width: 60%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .action-button {
+            display: block;
+            background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+            color: #ffffff !important;
+            text-align: center;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+            margin: 10px auto 30px auto;
+            max-width: 200px;
+        }
+        .footer {
+            background-color: #f9fafb;
+            padding: 24px 40px;
+            text-align: center;
+            font-size: 12px;
+            color: #9ca3af;
+            border-top: 1px solid #f3f4f6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Logo & Header -->
+        <div class="header">
+            <div class="header-logo">
+                <span>📝</span> NoteKeep
+            </div>
+            <div class="header-subtitle">Your personal space for thoughts and reminders</div>
+        </div>
+        
+        <!-- Content -->
+        <div class="content">
+            <h2 class="welcome-title">Note Review Status Update</h2>
+            <p class="welcome-text">Hi {{ username }},<br>The administrator has reviewed your submitted note. Here is the decision update for your records:</p>
+            
+            <!-- Status Card -->
+            {% if status == 'Approved' %}
+            <div class="status-card approved">
+                <span class="status-badge">Approved</span>
+                <h3 class="status-title">Note Approved!</h3>
+                <p style="margin: 0; font-size: 14px;">Your note is now live on your dashboard.</p>
+            </div>
+            {% else %}
+            <div class="status-card rejected">
+                <span class="status-badge">Rejected</span>
+                <h3 class="status-title">Note Rejected</h3>
+                <p style="margin: 0; font-size: 14px;">Your note was not approved. Please check guidelines and try again.</p>
+            </div>
+            {% endif %}
+            
+            <!-- Note Details -->
+            <div class="note-details">
+                <div class="note-detail-row">
+                    <span class="detail-label">Note Title</span>
+                    <span class="detail-value">{{ note_title }}</span>
+                </div>
+                <div class="note-detail-row">
+                    <span class="detail-label">Category</span>
+                    <span class="detail-value">{{ category }}</span>
+                </div>
+                <div class="note-detail-row">
+                    <span class="detail-label">Submitted On</span>
+                    <span class="detail-value">{{ created_at|date:"M d, Y" }}</span>
+                </div>
+            </div>
+            
+            <a href="http://127.0.0.1:8000/dashboard/" class="action-button">Go to Dashboard</a>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p>You received this message regarding your NoteKeep account activity.</p>
+            <p>&copy; 2026 NoteKeep Team. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

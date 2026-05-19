@@ -1,0 +1,337 @@
+{% extends 'userapp/base.html' %}
+
+{% block title %}Dashboard - NoteKeep SaaS{% endblock %}
+
+{% block content %}
+<div class="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 relative z-10 animate-slide-up">
+    <!-- LEFT SIDEBAR: User Info & Account Status -->
+    <div class="lg:col-span-4 flex flex-col gap-6">
+        <!-- Profile Card -->
+        <div class="glass-card rounded-3xl p-6 shadow-xl border border-white/60 relative overflow-hidden group">
+            <!-- Decorative gradient blur -->
+            <div class="absolute -top-12 -left-12 w-24 h-24 bg-purple-400/20 rounded-full blur-2xl group-hover:bg-purple-400/30 transition-all duration-500"></div>
+            
+            <div class="flex items-center space-x-4 mb-6 relative z-10">
+                <div class="h-16 w-16 rounded-2xl bg-gradient-to-tr from-purple-500 to-indigo-600 flex items-center justify-center text-white font-bold text-2xl shadow-lg border border-purple-300/30">
+                    {{ profile.user.username|slice:":1"|upper }}
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-indigo-950 tracking-tight">{{ profile.user.first_name|default:profile.user.username }}</h2>
+                    <p class="text-xs text-purple-600 font-semibold tracking-wider uppercase">Workspace User</p>
+                </div>
+            </div>
+
+            <!-- Profile Info Fields -->
+            <div class="space-y-4 relative z-10">
+                <div class="p-3 bg-white/40 rounded-xl border border-white/50 hover:bg-white/60 transition-colors">
+                    <span class="text-xs text-slate-400 font-semibold uppercase block">Username</span>
+                    <span class="text-sm font-bold text-indigo-950">{{ profile.user.username }}</span>
+                </div>
+                <div class="p-3 bg-white/40 rounded-xl border border-white/50 hover:bg-white/60 transition-colors">
+                    <span class="text-xs text-slate-400 font-semibold uppercase block">Email Address</span>
+                    <span class="text-sm font-bold text-indigo-950 truncate block">{{ profile.user.email }}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="p-3 bg-white/40 rounded-xl border border-white/50 hover:bg-white/60 transition-colors">
+                        <span class="text-xs text-slate-400 font-semibold uppercase block">First Name</span>
+                        <span class="text-sm font-bold text-indigo-950">{{ profile.user.first_name|default:"N/A" }}</span>
+                    </div>
+                    <div class="p-3 bg-white/40 rounded-xl border border-white/50 hover:bg-white/60 transition-colors">
+                        <span class="text-xs text-slate-400 font-semibold uppercase block">Last Name</span>
+                        <span class="text-sm font-bold text-indigo-950">{{ profile.user.last_name|default:"N/A" }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security & Workspace Stats -->
+        <div class="glass-card rounded-3xl p-6 shadow-xl border border-white/60">
+            <h3 class="text-sm font-bold text-indigo-950 uppercase tracking-wider mb-4">Account Diagnostics</h3>
+            <div class="space-y-3">
+                <div class="flex justify-between items-center py-2.5 border-b border-purple-100/50">
+                    <span class="text-sm font-semibold text-slate-500">Security Status</span>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span class="w-1.5 h-1.5 mr-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        Active
+                    </span>
+                </div>
+                <div class="flex justify-between items-center py-2.5 border-b border-purple-100/50">
+                    <span class="text-sm font-semibold text-slate-500">Verifications</span>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200 shadow-sm">
+                        Verified
+                    </span>
+                </div>
+                <div class="flex justify-between items-center py-2.5">
+                    <span class="text-sm font-semibold text-slate-500">Joined Since</span>
+                    <span class="text-xs font-bold text-slate-600">{{ profile.user.date_joined|date:"M d, Y" }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dynamic Filter Tabs (Category Navigation) -->
+        <div class="glass-card rounded-3xl p-6 shadow-xl border border-white/60">
+            <h3 class="text-sm font-bold text-indigo-950 uppercase tracking-wider mb-4">Quick Filter</h3>
+            <div class="flex flex-col gap-2">
+                <button onclick="filterCategory('All')" id="tab-All" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 bg-purple-500 text-white shadow-md">
+                    📁 All Notes
+                </button>
+                {% for cat in categories %}
+                <button onclick="filterCategory('{{ cat }}')" id="tab-{{ cat }}" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 bg-white/40 hover:bg-white/70 text-slate-700 border border-purple-100/50">
+                    📂 {{ cat }} Notes
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT PANEL: SaaS Metrics & Notes Workspace -->
+    <div class="lg:col-span-8 flex flex-col gap-6">
+        <!-- Welcome SaaS Header -->
+        <div class="glass-card rounded-3xl p-6 md:p-8 shadow-xl border border-white/60 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+                <h1 class="text-3xl font-extrabold tracking-tight text-indigo-950">Welcome Back, {{ profile.user.first_name|default:profile.user.username }}!</h1>
+                <p class="text-purple-600/80 font-medium mt-1">Manage and upload study or work materials seamlessly</p>
+            </div>
+            <button onclick="openNoteModal()" 
+                    class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold py-3 px-6 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 flex items-center gap-2 transform hover:-translate-y-0.5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+                </svg>
+                <span>Upload New Note</span>
+            </button>
+        </div>
+
+        <!-- SaaS Metrics Widgets -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <!-- Widget: Total Notes -->
+            <div class="glass-card rounded-2xl p-5 shadow-md border border-white/60 flex flex-col justify-between">
+                <span class="text-slate-400 text-xs font-bold uppercase tracking-wider">Total Uploads</span>
+                <div class="flex items-baseline mt-4 justify-between">
+                    <span class="text-3xl font-extrabold text-indigo-950">{{ total_notes }}</span>
+                    <span class="text-purple-500 bg-purple-50 p-1.5 rounded-lg text-lg">📝</span>
+                </div>
+            </div>
+            <!-- Widget: Approved -->
+            <div class="glass-card rounded-2xl p-5 shadow-md border border-white/60 flex flex-col justify-between">
+                <span class="text-slate-400 text-xs font-bold uppercase tracking-wider">Approved</span>
+                <div class="flex items-baseline mt-4 justify-between">
+                    <span class="text-3xl font-extrabold text-emerald-600">{{ approved_notes }}</span>
+                    <span class="text-emerald-500 bg-emerald-50 p-1.5 rounded-lg text-lg">✓</span>
+                </div>
+            </div>
+            <!-- Widget: Pending -->
+            <div class="glass-card rounded-2xl p-5 shadow-md border border-white/60 flex flex-col justify-between">
+                <span class="text-slate-400 text-xs font-bold uppercase tracking-wider">Pending</span>
+                <div class="flex items-baseline mt-4 justify-between">
+                    <span class="text-3xl font-extrabold text-amber-500">{{ pending_notes }}</span>
+                    <span class="text-amber-500 bg-amber-50 p-1.5 rounded-lg text-lg">⌛</span>
+                </div>
+            </div>
+            <!-- Widget: Rejected -->
+            <div class="glass-card rounded-2xl p-5 shadow-md border border-white/60 flex flex-col justify-between">
+                <span class="text-slate-400 text-xs font-bold uppercase tracking-wider">Rejected</span>
+                <div class="flex items-baseline mt-4 justify-between">
+                    <span class="text-3xl font-extrabold text-rose-500">{{ rejected_notes }}</span>
+                    <span class="text-rose-500 bg-rose-50 p-1.5 rounded-lg text-lg">✗</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notes Workspace Listing -->
+        <div class="glass-card rounded-3xl p-6 md:p-8 shadow-xl border border-white/60 flex-grow">
+            <!-- Search & Dynamic Filter Actions -->
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6 border-b border-purple-200/50 pb-6">
+                <div class="w-full md:w-72 relative">
+                    <input type="text" id="searchInput" onkeyup="filterNotes()" placeholder="Search notes by title..." 
+                           class="w-full bg-white/50 border border-purple-100 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 transition-all rounded-xl pl-10 pr-4 py-2.5 outline-none text-sm text-slate-800 placeholder-slate-400 shadow-inner">
+                    <span class="absolute left-3.5 top-3 text-slate-400">🔍</span>
+                </div>
+                <div class="text-xs text-purple-600/70 font-semibold uppercase tracking-wider">
+                    Viewing <span id="visible-count">{{ notes|length }}</span> of {{ notes|length }} notes
+                </div>
+            </div>
+
+            <!-- Notes Cards Grid -->
+            {% if notes %}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="notesGrid">
+                {% for note in notes %}
+                <div class="note-card bg-white/40 border border-white/50 p-5 rounded-2xl shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between relative overflow-hidden" 
+                     data-title="{{ note.title|lower }}" data-category="{{ note.category }}">
+                    
+                    <!-- Top Section -->
+                    <div>
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200/40">
+                                {{ note.category }}
+                            </span>
+                            
+                            {% if note.status == 'Pending' %}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200/50 animate-pulse">
+                                {{ note.status }}
+                            </span>
+                            {% elif note.status == 'Approved' %}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/50">
+                                {{ note.status }}
+                            </span>
+                            {% else %}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200/50">
+                                {{ note.status }}
+                            </span>
+                            {% endif %}
+                        </div>
+                        
+                        <h3 class="font-bold text-lg text-indigo-950 line-clamp-1 mb-2">{{ note.title }}</h3>
+                        <p class="text-slate-500 text-sm line-clamp-3 mb-4">{{ note.description }}</p>
+                    </div>
+
+                    <!-- Bottom Details Section -->
+                    <div class="border-t border-purple-50/50 pt-4 flex justify-between items-center mt-4">
+                        <span class="text-[11px] text-slate-400 font-semibold uppercase">{{ note.created_at|date:"M d, Y" }}</span>
+                        
+                        {% if note.file %}
+                        <a href="{{ note.file.url }}" download class="text-xs bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold px-3.5 py-1.5 rounded-xl border border-purple-200/30 transition-all flex items-center gap-1.5">
+                            📂 Download
+                        </a>
+                        {% else %}
+                        <span class="text-xs text-slate-400 font-medium italic">No file</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <!-- Empty State -->
+            <div class="text-center py-16 flex flex-col items-center justify-center">
+                <span class="text-5xl animate-bounce">🗒️</span>
+                <h3 class="text-lg font-bold text-indigo-950 mt-4">No notes created yet</h3>
+                <p class="text-slate-500 font-medium text-sm mt-1 max-w-xs">Upload study templates, project notes or logs to get started.</p>
+                <button onclick="openNoteModal()" class="text-purple-600 hover:text-purple-800 font-bold text-xs mt-3 underline focus:outline-none">
+                    Submit your first note now
+                </button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Submit Note Modal -->
+<div id="noteModal" class="fixed inset-0 z-50 overflow-y-auto hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+        <!-- Overlay background -->
+        <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity" aria-hidden="true" onclick="closeNoteModal()"></div>
+
+        <!-- Center modal content -->
+        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+        <div class="inline-block align-bottom bg-white/90 backdrop-blur-md border border-white/50 rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full p-6 md:p-8 relative">
+            
+            <div class="absolute top-5 right-5">
+                <button onclick="closeNoteModal()" class="text-slate-400 hover:text-slate-600 transition-colors duration-200 outline-none text-2xl font-bold">
+                    &times;
+                </button>
+            </div>
+
+            <div class="mb-6">
+                <h3 class="text-2xl font-bold text-indigo-950" id="modal-title">Upload Workspace Note</h3>
+                <p class="text-xs text-purple-600 mt-1">Submit your note and attachments for verification</p>
+            </div>
+
+            <form method="POST" action="{% url 'submit_note' %}" enctype="multipart/form-data" class="space-y-4">
+                {% csrf_token %}
+                
+                <div>
+                    <label for="note_title" class="block text-xs font-bold text-purple-950 uppercase tracking-wider mb-2">Note Title</label>
+                    <input type="text" name="title" id="note_title" required placeholder="e.g. System Architecture Diagram"
+                           class="w-full bg-white/50 border border-purple-100/80 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 transition-all rounded-xl px-4 py-3 outline-none text-slate-800 placeholder-slate-400 shadow-sm text-sm">
+                </div>
+
+                <div>
+                    <label for="note_category" class="block text-xs font-bold text-purple-950 uppercase tracking-wider mb-2">Category</label>
+                    <select name="category" id="note_category"
+                            class="w-full bg-white/50 border border-purple-100/80 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 transition-all rounded-xl px-4 py-3 outline-none text-slate-800 text-sm">
+                        {% for cat in categories %}
+                        <option value="{{ cat }}">{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label for="note_desc" class="block text-xs font-bold text-purple-950 uppercase tracking-wider mb-2">Description</label>
+                    <textarea name="description" id="note_desc" rows="3" required placeholder="Outline key details or notes scope..."
+                              class="w-full bg-white/50 border border-purple-100/80 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 transition-all rounded-xl px-4 py-3 outline-none text-slate-800 placeholder-slate-400 resize-none text-sm"></textarea>
+                </div>
+
+                <div>
+                    <label for="note_file" class="block text-xs font-bold text-purple-950 uppercase tracking-wider mb-2">Attachment (PDF, PNG, Images)</label>
+                    <input type="file" name="file" id="note_file"
+                           class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100 transition-all">
+                </div>
+
+                <div class="flex space-x-3 pt-4">
+                    <button type="button" onclick="closeNoteModal()"
+                            class="w-1/2 bg-white/70 hover:bg-slate-100 text-slate-700 font-semibold py-3 rounded-xl border border-slate-200 transition-all duration-300 text-sm">
+                        Cancel
+                    </button>
+                    <button type="submit" 
+                            class="w-1/2 bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-semibold py-3 rounded-xl shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-0.5 text-sm">
+                        Submit for Verification
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentCategory = 'All';
+
+function openNoteModal() {
+    document.getElementById('noteModal').classList.remove('hidden');
+}
+
+function closeNoteModal() {
+    document.getElementById('noteModal').classList.add('hidden');
+}
+
+function filterCategory(cat) {
+    currentCategory = cat;
+    
+    // Reset all filter tab highlights
+    document.querySelectorAll('[id^="tab-"]').forEach(btn => {
+        btn.classList.remove('bg-purple-500', 'text-white', 'shadow-md');
+        btn.classList.add('bg-white/40', 'hover:bg-white/70', 'text-slate-700', 'border', 'border-purple-100/50');
+    });
+
+    // Highlight active tab
+    const activeBtn = document.getElementById(`tab-${cat}`);
+    activeBtn.classList.remove('bg-white/40', 'hover:bg-white/70', 'text-slate-700', 'border', 'border-purple-100/50');
+    activeBtn.classList.add('bg-purple-500', 'text-white', 'shadow-md');
+
+    // Run search filter to combine search + category filter
+    filterNotes();
+}
+
+function filterNotes() {
+    const searchVal = document.getElementById('searchInput').value.toLowerCase();
+    const cards = document.querySelectorAll('.note-card');
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+        const title = card.getAttribute('data-title');
+        const category = card.getAttribute('data-category');
+
+        const matchesSearch = title.includes(searchVal);
+        const matchesCategory = (currentCategory === 'All') || (category === currentCategory);
+
+        if (matchesSearch && matchesCategory) {
+            card.classList.remove('hidden');
+            visibleCount++;
+        } else {
+            card.classList.add('hidden');
+        }
+    });
+
+    document.getElementById('visible-count').textContent = visibleCount;
+}
+</script>
+{% endblock %}
